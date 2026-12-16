@@ -1,0 +1,56 @@
+plugins {
+    id 'fabric-loom' version '1.16.3'
+}
+
+version = '1.5.3+1.21.11'
+base.archivesName = 'mend-iq'
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.11'
+    mappings 'net.fabricmc:yarn:1.21.11+build.6:v2'
+    modImplementation 'net.fabricmc:fabric-loader:0.19.3'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.141.5+1.21.11'
+    modCompileOnly('maven.modrinth:modmenu:17.0.0') { transitive = false }
+    if (providers.gradleProperty('clientQa').isPresent()) {
+        modLocalRuntime('maven.modrinth:modmenu:17.0.0') { transitive = false }
+    }
+}
+
+if (providers.gradleProperty('clientQa').isPresent()) {
+    fabricApi {
+        configureTests {
+            createSourceSet = true
+            modId = 'mending-info-tests'
+            enableClientGameTests = true
+            enableGameTests = false
+        }
+    }
+    tasks.named('runClientGameTest', JavaExec) {
+        environment 'ALSOFT_DRIVERS', 'null'
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand version: project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    from('LICENSE') { rename { 'LICENSE_mending_info' } }
+}

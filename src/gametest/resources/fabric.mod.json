@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "mending-info-tests",
+  "version": "1.0.0",
+  "environment": "client",
+  "entrypoints": { "fabric-client-gametest": ["dev.mendinginfo.MendingInfoGameTest"] },
+  "mixins": ["mending_info_test.mixins.json"],
+  "depends": { "mending_info": "*" }
+}

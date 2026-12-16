@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "mending_info",
+  "version": "${version}",
+  "name": "Disproven's Mend IQ",
+  "description": "Smart mending for PvP. See how many XP bottles to use on each armor piece based on its durability and the bottles you have left.",
+  "authors": ["Disproven"],
+  "license": "MIT",
+  "icon": "assets/mending_info/icon.png",
+  "contact": {
+    "sources": "https://github.com/disprovengit/mend-iq"
+  },
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.mendinginfo.MendingInfoClient"],
+    "modmenu": ["dev.mendinginfo.ModMenuIntegration"]
+  },
+  "mixins": ["mending_info.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "fabric-api": "*",
+    "minecraft": "1.21.11",
+    "java": ">=21"
+  },
+  "suggests": { "modmenu": "*" }
+}

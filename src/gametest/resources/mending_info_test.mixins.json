@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.mendinginfo.testmixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["WindowViewportAccess"],
+  "injectors": { "defaultRequire": 1 }
+}

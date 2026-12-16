@@ -1,2 +1,51 @@
-# mend-iq
-Disproven's Mend IQ is a client-side Fabric mod for Minecraft 1.21.11 that shows how to split your remaining XP bottles between armor pieces for smart mending.
+<img src="src/main/resources/assets/mending_info/icon.png" width="80" align="right" alt="Diamond chestplate and XP bottle">
+
+# Disproven's Mend IQ
+
+See how to split the XP bottles you have left between your armor pieces. Mend IQ updates the count for each piece as you repair it, so you can smart mend without reopening your inventory to check durability.
+
+## Download
+
+[Mend IQ 1.5.3 for Minecraft 1.21.11](downloads/mend-iq-1.5.3+1.21.11.jar?raw=true)
+
+Place the JAR and Fabric API in your Fabric instance’s `mods` folder. This is a client-side mod. Install Mod Menu to customize the display.
+
+Upgrading from Mending Info? Replace the old JAR with Mend IQ. The Fabric ID and `config/mending-info.json` stay the same so your settings carry over.
+
+## Reading the HUD
+
+The four vanilla-style slots show your boots, leggings, chestplate, and helmet. Exact durability appears above each slot, below its bottle estimate. You can show percentages or just the bars. **HUD scale** offers Minecraft's numbered GUI sizes for the current window. **Auto** follows the game's current GUI size.
+
+A bottle above a piece shows the estimated bottle count for that item. The same estimates appear vertically beside the equipped armor in the inventory. **Armor HUD**, **HUD bottles**, and **Inventory** toggle their displays independently. **HUD bottle scale** and **Inv. bottle scale** use numbered Minecraft GUI sizes. Each bottle's **Auto** option matches the surrounding slots. Counts overlap the bottom-right corner of each bottle by default. Turn off **Stack counts** for side-by-side labels. **Bottle glint** controls the enchantment shimmer on the estimates.
+
+Each estimate assumes an average of 7 XP per bottle and 2 durability per XP. Actual repairs vary. To target one piece, take off the other damaged Mending armor and put away damaged Mending items in either hand.
+
+Estimates use the highest shared remaining durability that every piece in the repair plan can reach. A piece's bottle estimate disappears when it reaches or exceeds that target.
+
+## Customization
+
+The settings screen previews the HUD and inventory with sample armor, even from the title screen. **Durability colors** previews valid edits before you save them.
+
+**Color: Durability** is the default for new installs and upgrades from 1.4. Each number and its slot tint use the same vanilla durability gradient or your custom percentage bands. A piece near full durability stays green even when it needs the most bottles.
+
+**Color: XP priority** optionally colors the numbers and slots by estimated bottle count. The four ranks default to red, orange, yellow and lime, with green for zero bottles under your current budget. Ties share a color. Edit all five in **XP colors** using six-digit hex values. Saving either palette selects its color mode.
+
+**HUD tint** and **Inv. tint** control the slot backgrounds independently. **Zero XP** hides or shows the zero-bottle tint in both views. **Opacity** adjusts both tints from 0% to 100% and defaults to 29%. These controls leave number colors active. Inventory tints follow armor you take off into your backpack, hotbar, or offhand.
+
+## How bottles are allocated
+
+The estimates share the bottles in your hotbar, backpack, and offhand. For each bottle, the plan treats pieces within 3 durability points of the lowest eligible piece as tied. Ties go to the chestplate first, then leggings, boots, and helmet. The plan compares projected durability again after each bottle. For example, with boots at 321, leggings at 336, a chestplate at 333 and a helmet at 320, the first bottle goes to the boots and the second to the helmet.
+
+Recently equipped pieces moved into your carried inventory stay in the plan while you target one piece. The estimate updates as the game reports changes to your durability and bottle supply.
+
+## Building and testing
+
+Use JDK 21 and run `./gradlew build` on macOS or Linux, or `.\gradlew.bat build` on Windows. The remapped Fabric JAR is in `build/libs`. To run the optional client tests, use `./gradlew -PclientQa runClientGameTest` with a graphical desktop. Game audio is disabled during the tests.
+
+The repair math is in [MendingPlan.java](src/main/java/dev/mendinginfo/MendingPlan.java). [MendingLoadout.java](src/main/java/dev/mendinginfo/MendingLoadout.java) tracks armor when you unequip it.
+
+## Checking downloads
+
+Compare the SHA-256 of your download with the entry in [SHA256SUMS](SHA256SUMS). On Windows, run `Get-FileHash .\mend-iq-1.5.3+1.21.11.jar` in PowerShell. Independently built JARs may differ in archive metadata.
+
+The mod is available under the [MIT License](LICENSE). The Gradle wrapper retains its upstream license.
