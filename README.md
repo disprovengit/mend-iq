@@ -6,14 +6,14 @@ See how to split the XP bottles you have left between your armor pieces. Mend IQ
 
 ## Downloads
 
-Choose **one** Mend IQ 1.5.3 JAR for your Minecraft version.
+Choose your Minecraft version to download **Mend IQ 1.5.3** for Fabric. You only need one JAR.
 
-- [Minecraft 1.21.11](downloads/mend-iq-1.5.3+1.21.11.jar?raw=true)
-- [Minecraft 26.1.x](downloads/mend-iq-1.5.3+26.1.jar?raw=true)
-- [Minecraft 26.2](downloads/mend-iq-1.5.3+26.2.jar?raw=true)
-- [Minecraft 26.3](downloads/mend-iq-1.5.3+26.3.jar?raw=true)
+- **[Download for Minecraft 1.21.11](https://raw.githubusercontent.com/disprovengit/mend-iq/main/downloads/mend-iq-1.5.3%2B1.21.11.jar)**
+- **[Download for Minecraft 26.1.x](https://raw.githubusercontent.com/disprovengit/mend-iq/main/downloads/mend-iq-1.5.3%2B26.1.jar)**
+- **[Download for Minecraft 26.2](https://raw.githubusercontent.com/disprovengit/mend-iq/main/downloads/mend-iq-1.5.3%2B26.2.jar)**
+- **[Download for Minecraft 26.3](https://raw.githubusercontent.com/disprovengit/mend-iq/main/downloads/mend-iq-1.5.3%2B26.3.jar)**
 
-Place the JAR and Fabric API for the same Minecraft version in your Fabric instance’s `mods` folder. This is a client-side mod. Install Mod Menu to customize the display.
+Place the JAR and the matching version of Fabric API in your Fabric instance’s `mods` folder. Mend IQ runs on the client. Mod Menu is optional and lets you customize the display.
 
 Upgrading from Mending Info? Replace the old JAR with Mend IQ. The Fabric ID and `config/mending-info.json` stay the same so your settings carry over.
 
