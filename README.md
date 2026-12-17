@@ -4,11 +4,16 @@
 
 See how to split the XP bottles you have left between your armor pieces. Mend IQ updates the count for each piece as you repair it, so you can smart mend without reopening your inventory to check durability.
 
-## Download
+## Downloads
 
-[Mend IQ 1.5.3 for Minecraft 1.21.11](downloads/mend-iq-1.5.3+1.21.11.jar?raw=true)
+Choose **one** Mend IQ 1.5.3 JAR for your Minecraft version.
 
-Place the JAR and Fabric API in your Fabric instance’s `mods` folder. This is a client-side mod. Install Mod Menu to customize the display.
+- [Minecraft 1.21.11](downloads/mend-iq-1.5.3+1.21.11.jar?raw=true)
+- [Minecraft 26.1.x](downloads/mend-iq-1.5.3+26.1.jar?raw=true)
+- [Minecraft 26.2](downloads/mend-iq-1.5.3+26.2.jar?raw=true)
+- [Minecraft 26.3](downloads/mend-iq-1.5.3+26.3.jar?raw=true)
+
+Place the JAR and Fabric API for the same Minecraft version in your Fabric instance’s `mods` folder. This is a client-side mod. Install Mod Menu to customize the display.
 
 Upgrading from Mending Info? Replace the old JAR with Mend IQ. The Fabric ID and `config/mending-info.json` stay the same so your settings carry over.
 
@@ -40,7 +45,9 @@ Recently equipped pieces moved into your carried inventory stay in the plan whil
 
 ## Building and testing
 
-Use JDK 21 and run `./gradlew build` on macOS or Linux, or `.\gradlew.bat build` on Windows. The remapped Fabric JAR is in `build/libs`. To run the optional client tests, use `./gradlew -PclientQa runClientGameTest` with a graphical desktop. Game audio is disabled during the tests.
+For Minecraft 1.21.11, use JDK 21 and run `./gradlew build` on macOS or Linux, or `.\gradlew.bat build` on Windows. The remapped Fabric JAR is in `build/libs`. To run the optional client tests, use `./gradlew -PclientQa runClientGameTest` with a graphical desktop. Game audio is disabled during the tests.
+
+For 26.x, use PowerShell 7 on Windows with JDK 25 on PATH. Run `./scripts/build-port.ps1 -Version 26.3` with the desired version (26.1, 26.2 or 26.3). The 26.1 build targets 26.1.2. The ports share [Java source](ports/shared/src/main/java/dev/mendinginfo) and use a small version-specific screen adapter. The offline script expects the corresponding game and libraries in the Minecraft launcher cache and the dependencies listed in the script in the Gradle cache. Fabric API can also be placed directly in `build/ports/` under its original filename. The tested API builds are 0.155.5+26.1.2, 0.158.0+26.2 and 0.163.0+26.3.
 
 The repair math is in [MendingPlan.java](src/main/java/dev/mendinginfo/MendingPlan.java). [MendingLoadout.java](src/main/java/dev/mendinginfo/MendingLoadout.java) tracks armor when you unequip it.
 
