@@ -20,6 +20,17 @@ final class MendingConfig {
     enum DurabilityDisplay { BAR_ONLY, POINTS, PERCENT }
     record Band(int minimum, int rgb) {}
 
+    // Each HUD column points to its original equipment index, independent of repair priority.
+    static final List<Integer> DEFAULT_ORDER = List.of(0, 1, 2, 3);
+    List<Integer> hudOrder = DEFAULT_ORDER;
+    HudAnchor hudAnchor;
+
+    record HudAnchor(double x, double y) {
+        boolean valid() {
+            return x >= 0 && x <= 1 && y >= 0 && y <= 1;
+        }
+    }
+
     boolean enabled = true;
     String toggleKey;
     boolean visible = true;
@@ -92,6 +103,9 @@ final class MendingConfig {
             try (var reader = Files.newBufferedReader(FILE)) {
                 var config = JSON.fromJson(reader, MendingConfig.class);
                 if (config != null) {
+                    config.hudOrder = config.hudOrder != null && config.hudOrder.size() == DEFAULT_ORDER.size()
+                            && config.hudOrder.containsAll(DEFAULT_ORDER) ? List.copyOf(config.hudOrder) : DEFAULT_ORDER;
+                    if (config.hudAnchor != null && !config.hudAnchor.valid()) config.hudAnchor = null;
                     if (config.display == null) config.display = DurabilityDisplay.POINTS;
                     config.highlightOpacity = Math.clamp(config.highlightOpacity, 0, 100);
                     if (config.priorityColors == null || config.priorityColors.size() != DEFAULT_PRIORITY.size()

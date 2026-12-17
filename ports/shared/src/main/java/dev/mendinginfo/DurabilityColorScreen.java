@@ -29,6 +29,7 @@ final class DurabilityColorScreen extends Screen {
         draft.hudBottlesVisible = false;
         draft.hudHighlights = config.hudHighlights;
         draft.greenHighlights = config.greenHighlights;
+        draft.hudOrder = config.hudOrder;
         draft.highlightOpacity = config.highlightOpacity;
         draft.customColors = true;
         draft.bands = config.bands;

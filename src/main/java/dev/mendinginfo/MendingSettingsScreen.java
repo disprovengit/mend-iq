@@ -29,7 +29,12 @@ final class MendingSettingsScreen extends Screen {
     private int left;
     private int controlsWidth;
     private int half;
-    private int top;
+    private int top, step, buttonHeight;
+    private ButtonWidget move;
+
+    private void updateMove() {
+        move.active = config.visible || config.hudBottlesVisible;
+    }
 
     MendingSettingsScreen(Screen parent) {
         super(Text.literal("Disproven's Mend IQ"));
@@ -45,44 +50,74 @@ final class MendingSettingsScreen extends Screen {
         preview = new MendingPreview(client, width - controlsWidth - 20);
         left = (width - controlsWidth - 10 - preview.width) / 2;
         int middle = left + half + 4;
-        top = Math.max(5, (height - 229) / 2);
-        toggle("Mend IQ", "Turn off all overlays and bottle calculations without changing your settings.",
-                left, top + 11, half, () -> config.enabled, MendingInfoClient::setEnabled);
-        binding = false;
-        keyButton = button(keyLabel(), "Press a key to toggle Mend IQ in game. Esc clears the binding. Click away to cancel.",
-                middle, top + 11, half, () -> {
-                    binding = true;
-                    keyButton.setMessage(Text.literal("Press a key..."));
-                });
-        displays[0] = button("Bar only", "Use Minecraft's item durability bar.", left, top + 34, third,
-                () -> config.display = MendingConfig.DurabilityDisplay.BAR_ONLY);
-        displays[1] = button(compact ? "Points" : "Points + bar", "Show exact durability points above each armor slot.",
-                left + third + 3, top + 34, third,
-                () -> config.display = MendingConfig.DurabilityDisplay.POINTS);
-        displays[2] = button(compact ? "Percent" : "Percent + bar", "Show the percentage of durability remaining above each armor slot.",
-                left + controlsWidth - third, top + 34, third,
-                () -> config.display = MendingConfig.DurabilityDisplay.PERCENT);
-
-        int outer = compact ? third : 77;
-        toggle(compact ? "Armor" : "Armor HUD", "Show the armor slots and durability beside the hotbar.", left, top + 59, outer,
-                () -> config.visible, visible -> config.visible = visible);
-        toggle(compact ? "Bottles" : "HUD bottles", "Show bottle estimates beside the hotbar.",
-                left + outer + 3, top + 59, controlsWidth - 2 * outer - 6,
-                () -> config.hudBottlesVisible, visible -> config.hudBottlesVisible = visible);
-        toggle(compact ? "Inv." : "Inventory", "Show bottle estimates beside the armor slots in the inventory.",
-                left + controlsWidth - outer, top + 59, outer,
-                () -> config.inventoryVisible, visible -> config.inventoryVisible = visible);
-
+        int previewLeft = left + controlsWidth + 10;
         int guiPixels = client.getWindow().getScaleFactor();
         int maximum = PixelScale.maximum(client);
         config.migrateScales(guiPixels, maximum);
         int hudPixels = PixelScale.resolve(config.hudGuiScale, guiPixels, maximum);
-        scale("HUD scale", "Auto follows Minecraft's current GUI scale.", left, top + 84, maximum, config.hudGuiScale,
-                value -> {
-                    config.hudGuiScale = value;
+        step = Math.clamp((height - 64) / 10, 17, 24);
+        buttonHeight = Math.min(20, step - 2);
+        top = Math.max(3, (height - (10 * step + 54)) / 2);
+        int y = top + 15;
+        toggle("Mend IQ", "Turn off all overlays and bottle calculations without changing your settings.",
+                left, y, half, () -> config.enabled, MendingInfoClient::setEnabled);
+        binding = false;
+        keyButton = button(keyLabel(), "Press a key to toggle Mend IQ in game. Esc clears the binding. Click away to cancel.",
+                middle, y, half, () -> {
+                    binding = true;
+                    keyButton.setMessage(Text.literal("Press a key..."));
+                });
+
+        y += step + 13;
+        move = button("Move HUD", "Drag the HUD or use arrow keys. Show armor or bottles first.",
+                left, y, half, () -> client.setScreen(new HudPositionScreen(this)));
+        button("Armor order", "Swap any two armor slots or reverse the entire row.",
+                middle, y, half, () -> client.setScreen(new ArmorOrderScreen(this)));
+        y += step;
+        toggle("Armor HUD", "Show the armor slots and durability.", left, y, half,
+                () -> config.visible, visible -> { config.visible = visible; updateMove(); });
+        scale("HUD scale", "Auto follows Minecraft's current GUI scale.", middle, y, maximum, config.hudGuiScale,
+                value -> { config.hudGuiScale = value; clearAndInit(); });
+        y += step;
+        displays[0] = button("Bar only", "Use Minecraft's item durability bar.", left, y, third,
+                () -> config.display = MendingConfig.DurabilityDisplay.BAR_ONLY);
+        displays[1] = button(compact ? "Points" : "Points + bar", "Show exact durability points above each armor slot.",
+                left + third + 3, y, third, () -> config.display = MendingConfig.DurabilityDisplay.POINTS);
+        displays[2] = button(compact ? "Percent" : "Percent + bar", "Show the percentage remaining above each armor slot.",
+                left + controlsWidth - third, y, third, () -> config.display = MendingConfig.DurabilityDisplay.PERCENT);
+
+        y += step + 13;
+        toggle("HUD bottles", "Show bottle estimates on the armor HUD.", left, y, half,
+                () -> config.hudBottlesVisible, visible -> { config.hudBottlesVisible = visible; updateMove(); });
+        updateMove();
+        scale(compact ? "HUD size" : "HUD bottle scale", "Auto matches the armor HUD. The largest size fits its armor slots.",
+                middle, y, hudPixels, config.hudBottleGuiScale, value -> config.hudBottleGuiScale = value);
+        y += step;
+        toggle("Inventory", "Show bottle estimates beside equipped armor in your inventory.", left, y, half,
+                () -> config.inventoryVisible, visible -> config.inventoryVisible = visible);
+        scale(compact ? "Inv. size" : "Inv. bottle scale", "Auto matches Minecraft's inventory scale.",
+                middle, y, guiPixels, config.inventoryBottleGuiScale, value -> config.inventoryBottleGuiScale = value);
+        y += step;
+        toggle("Stack counts", "Place the number over each bottle. Turn off for side-by-side counts.",
+                left, y, half, () -> config.stackedBottles, enabled -> config.stackedBottles = enabled);
+        toggle("Bottle glint", "Show the enchantment glint on the mod's XP bottles.",
+                middle, y, half, () -> config.bottleGlint, enabled -> config.bottleGlint = enabled);
+
+        y += step + 13;
+        toggle("HUD tint", "Tint armor slots on the HUD. Numbers keep their colors when this is off.",
+                left, y, third, () -> config.hudHighlights, enabled -> config.hudHighlights = enabled);
+        toggle("Inv. tint", "Tint armor in your inventory, including pieces you take off.",
+                left + third + 3, y, third, () -> config.armorHighlights, enabled -> config.armorHighlights = enabled);
+        toggle("Zero XP", "Highlight pieces assigned zero bottles.",
+                left + controlsWidth - third, y, third, () -> config.greenHighlights, enabled -> config.greenHighlights = enabled);
+        y += step;
+        button(config.useXpPriority ? "Color: XP priority" : "Color: Durability",
+                "Color numbers and tints by durability or by bottles needed. Ties share a priority color.",
+                left, y, half, () -> {
+                    config.useXpPriority = !config.useXpPriority;
                     clearAndInit();
                 });
-        addDrawableChild(new SliderWidget(middle, top + 84, half, 20, opacityLabel(), config.highlightOpacity / 100.0) {
+        addDrawableChild(new SliderWidget(middle, y, half, buttonHeight, opacityLabel(), config.highlightOpacity / 100.0) {
             @Override
             protected void applyValue() {
                 config.highlightOpacity = (int) Math.round(value * 100);
@@ -92,33 +127,14 @@ final class MendingSettingsScreen extends Screen {
             protected void updateMessage() {
                 setMessage(opacityLabel());
             }
-        }).setTooltip(Tooltip.of(Text.literal("Adjust the tint opacity on the HUD and in your inventory. Numbers stay fully visible.")));
-        scale(compact ? "HUD bottles" : "HUD bottle scale", "Auto matches the armor HUD. The largest size fits its armor slots.",
-                left, top + 109, hudPixels, config.hudBottleGuiScale, value -> config.hudBottleGuiScale = value);
-        scale(compact ? "Inv. bottles" : "Inv. bottle scale", "Auto matches Minecraft's inventory scale. The largest size fits its armor slots.",
-                middle, top + 109, guiPixels, config.inventoryBottleGuiScale, value -> config.inventoryBottleGuiScale = value);
-        toggle("Stack counts", "Place the number over each bottle like an inventory stack. Turn off for side-by-side counts.",
-                left, top + 134, half, () -> config.stackedBottles, enabled -> config.stackedBottles = enabled);
-        toggle("Bottle glint", "Show the enchantment glint on the mod's XP bottles.",
-                middle, top + 134, half, () -> config.bottleGlint, enabled -> config.bottleGlint = enabled);
-        toggle("HUD tint", "Tint armor slots beside the hotbar. The numbers keep their colors when this is off.",
-                left, top + 159, third, () -> config.hudHighlights, enabled -> config.hudHighlights = enabled);
-        toggle("Inv. tint", "Tint armor in your inventory, including pieces you take off.",
-                left + third + 3, top + 159, third, () -> config.armorHighlights, enabled -> config.armorHighlights = enabled);
-        toggle("Zero XP", "Highlight pieces assigned zero bottles.",
-                left + controlsWidth - third, top + 159, third, () -> config.greenHighlights, enabled -> config.greenHighlights = enabled);
+        }).setTooltip(Tooltip.of(Text.literal("Adjust the tint opacity on the HUD and in your inventory.")));
+        y += step;
         button("XP colors", "Customize each XP priority color and the color for zero bottles.",
-                left, top + 184, half, () -> client.setScreen(new PriorityColorScreen(this, config)));
+                left, y, half, () -> client.setScreen(new PriorityColorScreen(this, config)));
         button("Durability colors", "Use Minecraft's durability colors or set custom colors by percentage.",
-                middle, top + 184, half, () -> client.setScreen(new DurabilityColorScreen(this, config)));
-        button(config.useXpPriority ? "Color: XP priority" : "Color: Durability",
-                "Color numbers and tints by durability or by bottles needed. Ties share a priority color.",
-                left, top + 209, half, () -> {
-                    config.useXpPriority = !config.useXpPriority;
-                    clearAndInit();
-                });
+                middle, y, half, () -> client.setScreen(new DurabilityColorScreen(this, config)));
         addDrawableChild(ButtonWidget.builder(Text.literal("Done"), widget -> close())
-                .dimensions(middle, top + 209, half, 20).build());
+                .dimensions(previewLeft, Math.max(y, (height + preview.height()) / 2 + 4), preview.width, buttonHeight).build());
         for (var child : children()) {
             if (child instanceof ClickableWidget widget) {
                 widget.setTooltipDelay(Duration.ofMillis(600));
@@ -165,12 +181,12 @@ final class MendingSettingsScreen extends Screen {
                         value -> value == PixelScale.AUTO ? Text.translatable("options.guiScale.auto") : Text.literal(value.toString()),
                         Math.clamp(setting, PixelScale.AUTO, max))
                 .values(options).tooltip(value -> Tooltip.of(Text.literal(help)))
-                .build(x, y, half, 20, Text.literal(label), (button, value) -> apply.accept(value)));
+                .build(x, y, half, buttonHeight, Text.literal(label), (button, value) -> apply.accept(value)));
     }
 
     private ButtonWidget button(String label, String help, int x, int y, int width, Runnable callback) {
         return addDrawableChild(ButtonWidget.builder(Text.literal(label), widget -> callback.run())
-                .tooltip(Tooltip.of(Text.literal(help))).dimensions(x, y, width, 20).build());
+                .tooltip(Tooltip.of(Text.literal(help))).dimensions(x, y, width, buttonHeight).build());
     }
 
     private void toggle(String label, String help, int x, int y, int width, BooleanSupplier enabled, Consumer<Boolean> apply) {
@@ -178,7 +194,7 @@ final class MendingSettingsScreen extends Screen {
             boolean next = !enabled.getAsBoolean();
             apply.accept(next);
             widget.setMessage(toggleMessage(label, next));
-        }).tooltip(Tooltip.of(Text.literal(help))).dimensions(x, y, width, 20).build());
+        }).tooltip(Tooltip.of(Text.literal(help))).dimensions(x, y, width, buttonHeight).build());
     }
 
     private static Text toggleMessage(String label, boolean enabled) {
@@ -188,8 +204,12 @@ final class MendingSettingsScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
-        int previewTop = top + 125 - preview.height() / 2;
-        context.drawCenteredTextWithShadow(textRenderer, title, width / 2, Math.min(top, previewTop - 22), 0xFFFFFFFF);
+        int previewTop = Math.max(top + 14, (height - preview.height() - 18) / 2);
+        context.drawCenteredTextWithShadow(textRenderer, title, width / 2, top, 0xFFFFFFFF);
+        int first = top + 16 + step;
+        section(context, "Armor HUD", first);
+        section(context, "XP bottles", first + 3 * step + 13);
+        section(context, "Colors & highlights", first + 6 * step + 26);
         underline(context, displays[config.display.ordinal()]);
         int previewLeft = left + controlsWidth + 10;
         if (config.enabled) {
@@ -197,6 +217,14 @@ final class MendingSettingsScreen extends Screen {
         } else {
             context.drawCenteredTextWithShadow(textRenderer, "Mend IQ is off", previewLeft + preview.width / 2, top + 121, TEXT_COLOR);
         }
+    }
+
+    private void section(DrawContext context, String label, int y) {
+        int center = left + controlsWidth / 2;
+        int gap = textRenderer.getWidth(label) / 2 + 7;
+        context.fill(left, y + 4, center - gap, y + 5, 0x90798798);
+        context.fill(center + gap, y + 4, left + controlsWidth, y + 5, 0x90798798);
+        context.drawCenteredTextWithShadow(textRenderer, label, center, y, 0xFF95E8D9);
     }
 
     private static void underline(DrawContext context, ButtonWidget widget) {

@@ -152,6 +152,7 @@ public final class MendingInfoGameTest implements FabricClientGameTest {
             });
             context.waitForScreen(MendingSettingsScreen.class);
             context.takeScreenshot("mending-settings");
+            checkHudLayout(context);
             checkToggleKey(context);
             checkMasterSwitch(context);
             checkPaletteAndBottles(context);
@@ -425,6 +426,61 @@ public final class MendingInfoGameTest implements FabricClientGameTest {
             client.options.getGuiScale().setValue(original[2]);
         });
         context.waitFor(client -> client.getWindow().getWidth() == original[0], 100);
+    }
+
+    private static void checkHudLayout(ClientGameTestContext context) {
+        context.clickScreenButton("Armor order");
+        context.waitForScreen(ArmorOrderScreen.class);
+        context.clickScreenButton("Reverse");
+        context.clickScreenButton("Helmet");
+        context.takeScreenshot("mending-reorder");
+        context.clickScreenButton("Chestplate");
+        context.clickScreenButton("Done");
+        context.waitForScreen(MendingSettingsScreen.class);
+        context.runOnClient(client -> require(MendingConfig.load().hudOrder.equals(List.of(2, 3, 1, 0)),
+                "Reverse and swap must persist"));
+        context.clickScreenButton("Move HUD");
+        context.waitForScreen(HudPositionScreen.class);
+        context.runOnClient(client -> {
+            var editor = (HudPositionScreen) client.currentScreen;
+            var box = editor.box();
+            var mouse = new MouseInput(0, 0);
+            require(editor.mouseClicked(new Click(box.x() + 4, box.y() + 4, mouse), false), "Grab HUD");
+            editor.mouseDragged(new Click(-10, -10, mouse), 0, 0);
+            require(editor.box().x() == 0 && editor.box().y() == 0, "Clamp top left");
+            var drop = new Click(editor.width + 10, editor.height + 10, mouse);
+            editor.mouseDragged(drop, 0, 0);
+            editor.mouseReleased(drop);
+            editor.keyPressed(new KeyInput(GLFW.GLFW_KEY_LEFT, 0, 0));
+            var moved = editor.box();
+            require(moved.x() + moved.width() == editor.width - 1 && moved.y() + moved.height() == editor.height,
+                    "Drag to the bottom corner and nudge left");
+        });
+        context.takeScreenshot("mending-move");
+        context.clickScreenButton("Done");
+        context.waitForScreen(MendingSettingsScreen.class);
+        context.clickScreenButton("Done");
+        context.waitTicks(4);
+        context.takeScreenshot("mending-reordered-in-game");
+        context.runOnClient(client -> {
+            var saved = MendingConfig.load();
+            require(saved.hudAnchor.y() == 1, "Bottom anchor persisted");
+            var resized = MendingHud.locate(saved, saved.hudAnchor, 320, 240, 2, 2, client.player);
+            require(resized.y() + resized.height() == 240, "Stay on screen after resize");
+            client.setScreen(new MendingSettingsScreen(null));
+        });
+        context.waitForScreen(MendingSettingsScreen.class);
+        context.clickScreenButton("Move HUD");
+        context.clickScreenButton("Reset position");
+        context.clickScreenButton("Done");
+        context.clickScreenButton("Armor order");
+        context.clickScreenButton("Reset order");
+        context.clickScreenButton("Done");
+        context.waitForScreen(MendingSettingsScreen.class);
+        context.runOnClient(client -> {
+            var saved = MendingConfig.load();
+            require(saved.hudAnchor == null && saved.hudOrder.equals(MendingConfig.DEFAULT_ORDER), "Restore layout");
+        });
     }
 
     private static void checkToggleKey(ClientGameTestContext context) {

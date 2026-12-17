@@ -34,6 +34,7 @@ public final class MendingHud {
     static void render(GuiGraphicsExtractor context, MendingConfig config) {
         if (!config.enabled) return;
         var client = Minecraft.getInstance();
+        if (ScreenBridge.movingHud(client)) return;
         if ((!config.visible && !config.hudBottlesVisible) || client.player == null || client.player.isSpectator()
                 || !(client.getCameraEntity() instanceof Player player)) {
             return;
@@ -53,12 +54,43 @@ public final class MendingHud {
         int maximum = PixelScale.maximum(client);
         config.migrateScales(guiPixels, maximum);
         int hudPixels = PixelScale.resolve(config.hudGuiScale, guiPixels, maximum);
-        float scale = hudPixels / (float) guiPixels;
-        var position = position(context.guiWidth(), context.guiHeight(),
-                player.getMainArm().getOpposite(), !player.getOffhandItem().isEmpty(),
-                client.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR, scale);
+        var position = locate(config, config.hudAnchor, context.guiWidth(), context.guiHeight(),
+                guiPixels, hudPixels, player);
         drawArmor(context, config, player, armor, MendingInfoClient.LOADOUT.bottleCounts(player),
-                hudPixels, position.x(), position.y());
+                hudPixels, position.x(), position.frameY());
+    }
+
+    // The drag box includes the labels above the armor, even when a piece needs zero bottles.
+    record Box(int x, int y, int width, int height, int above) {
+        int frameY() { return y + above; }
+        MendingConfig.HudAnchor move(double left, double top, int screenWidth, int screenHeight) {
+            return new MendingConfig.HudAnchor(
+                    Math.clamp(left / Math.max(1, screenWidth - width), 0, 1),
+                    Math.clamp(top / Math.max(1, screenHeight - height), 0, 1));
+        }
+    }
+
+    static Box locate(MendingConfig config, MendingConfig.HudAnchor anchor, int width, int height,
+                      int guiPixels, int hudPixels, Player player) {
+        float scale = hudPixels / (float) guiPixels;
+        int w = Math.ceilDiv(ARMOR_WIDTH * hudPixels, guiPixels);
+        int frame = config.visible ? Math.ceilDiv(FRAME_HEIGHT * hudPixels, guiPixels) : 0;
+        boolean numbers = config.visible && config.display != MendingConfig.DurabilityDisplay.BAR_ONLY;
+        int bottlePixels = PixelScale.resolve(config.hudBottleGuiScale, hudPixels, hudPixels);
+        int above = numbers ? Math.ceilDiv(11 * hudPixels, guiPixels) : 0;
+        if (config.hudBottlesVisible) {
+            above += Math.ceilDiv((config.stackedBottles ? 18 : 24) * bottlePixels, guiPixels);
+        }
+        int h = above + frame;
+        int maxX = Math.max(0, width - w), maxY = Math.max(0, height - h);
+        if (anchor != null) {
+            return new Box((int) Math.round(maxX * anchor.x()), (int) Math.round(maxY * anchor.y()), w, h, above);
+        }
+        var client = Minecraft.getInstance();
+        var auto = position(width, height, player == null ? HumanoidArm.LEFT : player.getMainArm().getOpposite(),
+                player != null && !player.getOffhandItem().isEmpty(),
+                client.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR, scale);
+        return new Box(Math.clamp(auto.x(), 0, maxX), Math.clamp(auto.y() - above, 0, maxY), w, h, above);
     }
 
     static void drawArmor(GuiGraphicsExtractor context, MendingConfig config, Player player, ItemStack[] armor,
@@ -81,11 +113,12 @@ public final class MendingHud {
         boolean showNumbers = config.visible && config.display != MendingConfig.DurabilityDisplay.BAR_ONLY;
         int bottleBottom = showNumbers ? BOTTLES_ABOVE_NUMBER : 0;
         int bottlePixels = PixelScale.resolve(config.hudBottleGuiScale, hudPixels, hudPixels);
-        for (int i = 0; i < armor.length; i++) {
+        for (int column = 0; column < armor.length; column++) {
+            int i = config.hudOrder.get(column);
             var stack = armor[i];
             if (stack.isEmpty()) continue;
 
-            int slotLeft = i * SLOT_STEP + 1;
+            int slotLeft = column * SLOT_STEP + 1;
             int x = slotLeft + 2;
             if (config.visible) {
                 if (player == null) context.fakeItem(stack, x, 3, i);
@@ -174,7 +207,7 @@ public final class MendingHud {
         config.migrateScales(guiPixels, PixelScale.maximum(client));
         int bottlePixels = PixelScale.resolve(config.inventoryBottleGuiScale, guiPixels, guiPixels);
 
-        // Use boots-to-helmet order in both views so tied pieces get the same plan.
+        // Inventory slots always follow vanilla equipment order, regardless of the HUD.
         int last = InventoryMenu.ARMOR_SLOT_END - 1;
         int width = 28;
         for (int i = 0; i < InventoryMenu.ARMOR_SLOT_COUNT; i++) {

@@ -6,12 +6,12 @@ See how to split the XP bottles you have left between your armor pieces. Mend IQ
 
 ## Downloads
 
-Choose your Minecraft version to download **Mend IQ 1.5.5** for Fabric. You only need one JAR.
+Choose your Minecraft version to download **Mend IQ 1.6.0** for Fabric. You only need one JAR.
 
-- **[Download for Minecraft 1.21.11](https://raw.githubusercontent.com/disprovengit/mend-iq/main/downloads/mend-iq-1.5.5%2B1.21.11.jar)**
-- **[Download for Minecraft 26.1.x](https://raw.githubusercontent.com/disprovengit/mend-iq/main/downloads/mend-iq-1.5.5%2B26.1.jar)**
-- **[Download for Minecraft 26.2](https://raw.githubusercontent.com/disprovengit/mend-iq/main/downloads/mend-iq-1.5.5%2B26.2.jar)**
-- **[Download for Minecraft 26.3](https://raw.githubusercontent.com/disprovengit/mend-iq/main/downloads/mend-iq-1.5.5%2B26.3.jar)**
+- **[Download for Minecraft 1.21.11](https://raw.githubusercontent.com/disprovengit/mend-iq/main/downloads/mend-iq-1.6.0%2B1.21.11.jar)**
+- **[Download for Minecraft 26.1.x](https://raw.githubusercontent.com/disprovengit/mend-iq/main/downloads/mend-iq-1.6.0%2B26.1.jar)**
+- **[Download for Minecraft 26.2](https://raw.githubusercontent.com/disprovengit/mend-iq/main/downloads/mend-iq-1.6.0%2B26.2.jar)**
+- **[Download for Minecraft 26.3](https://raw.githubusercontent.com/disprovengit/mend-iq/main/downloads/mend-iq-1.6.0%2B26.3.jar)**
 
 Place the JAR and the matching version of Fabric API in your Fabric instance’s `mods` folder. Mend IQ runs on the client. Mod Menu is optional and lets you customize the display.
 
@@ -23,9 +23,17 @@ Open **Mod Menu → Mend IQ → Settings** and click **Mend IQ: On** at the top.
 
 For an optional keyboard shortcut, click **Key: Unbound** beside the switch, press an unused key, then click **Done**. Press the key in a world to toggle Mend IQ once per press. It stays inactive in menus and chat. To clear the shortcut, click the key button and press **Esc**. Click elsewhere to cancel a change.
 
+## What's new in 1.6.0
+
+- **Move HUD** lets you drag the whole display or nudge it with the arrow keys. Click **Done** to save or press **Esc** to cancel. **Reset position** restores automatic placement beside the hotbar.
+- **Armor order** lets you click two pieces to swap them, reverse the row, or reset to boots first. Durability, highlights and bottle counts follow each piece. Inventory slots and repair priorities stay the same.
+- Settings are grouped into **Armor HUD**, **XP bottles**, and **Colors & highlights**, with live previews alongside them.
+
+Your existing settings carry over. To move the display, turn on at least one of **Armor HUD** or **HUD bottles**.
+
 ## Reading the HUD
 
-The four vanilla-style slots show your boots, leggings, chestplate, and helmet. Exact durability appears above each slot, below its bottle estimate. You can show percentages or just the bars. **HUD scale** offers Minecraft's numbered GUI sizes for the current window. **Auto** follows the game's current GUI size.
+By default, the four slots show your boots, leggings, chestplate, and helmet. Exact durability appears above each slot, below its bottle estimate. You can show percentages or just the bars. **HUD scale** offers Minecraft's numbered GUI sizes for the current window. **Auto** follows the game's current GUI size.
 
 A bottle above a piece shows the estimated bottle count for that item. The same estimates appear vertically beside the equipped armor in the inventory. **Armor HUD**, **HUD bottles**, and **Inventory** toggle their displays independently. **HUD bottle scale** and **Inv. bottle scale** use numbered Minecraft GUI sizes. Each bottle's **Auto** option matches the surrounding slots. Counts overlap the bottom-right corner of each bottle by default. Turn off **Stack counts** for side-by-side labels. **Bottle glint** controls the enchantment shimmer on the estimates.
 
@@ -59,6 +67,6 @@ The repair math is in [MendingPlan.java](src/main/java/dev/mendinginfo/MendingPl
 
 ## Checking downloads
 
-Compare the SHA-256 of your download with the entry in [SHA256SUMS](SHA256SUMS). On Windows, run `Get-FileHash .\mend-iq-1.5.5+1.21.11.jar` in PowerShell. Independently built JARs may differ in archive metadata.
+Compare the SHA-256 of your download with the entry in [SHA256SUMS](SHA256SUMS). On Windows, run `Get-FileHash .\mend-iq-1.6.0+1.21.11.jar` in PowerShell. Independently built JARs may differ in archive metadata.
 
 The mod is available under the [MIT License](LICENSE). The Gradle wrapper retains its upstream license.

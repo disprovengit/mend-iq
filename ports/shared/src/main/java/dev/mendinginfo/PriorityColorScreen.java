@@ -21,6 +21,7 @@ final class PriorityColorScreen extends Screen {
         super(Component.literal("XP priority colors"));
         this.parent = parent;
         this.config = config;
+        draft.hudOrder = config.hudOrder;
         draft.highlightOpacity = config.highlightOpacity;
         draft.useXpPriority = true;
         draft.priorityColors = config.priorityColors;

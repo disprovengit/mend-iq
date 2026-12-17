@@ -28,7 +28,13 @@ final class MendingPreview {
         maximum = PixelScale.maximum(client);
         // Reserve the largest selectable HUD so changing scale never shifts the buttons.
         width = Math.min(availableWidth, Math.max(134, Math.ceilDiv(MendingHud.ARMOR_WIDTH * maximum, guiPixels) + 10));
-        hudHeight = Math.max(56, Math.ceilDiv(48 * maximum, guiPixels) + 8);
+        hudHeight = Math.max(56, Math.ceilDiv(57 * maximum, guiPixels) + 8);
+    }
+
+    static ItemStack piece(int index) { return ARMOR[index]; }
+
+    static void drawHud(GuiGraphicsExtractor context, MendingConfig config, int pixels, MendingHud.Box box) {
+        MendingHud.drawArmor(context, config, null, ARMOR, BOTTLES, pixels, box.x(), box.frameY());
     }
 
     private static ItemStack sample(Item item, int maximum, int remaining) {
@@ -50,13 +56,10 @@ final class MendingPreview {
         panel(context, x, hudTop, hudHeight);
         if (config.visible || config.hudBottlesVisible) {
             int pixels = PixelScale.resolve(config.hudGuiScale, guiPixels, maximum);
-            float scale = pixels / (float) guiPixels;
-            int numbers = config.visible && config.display != MendingConfig.DurabilityDisplay.BAR_ONLY ? 11 : 0;
-            int bottles = config.hudBottlesVisible
-                    ? Math.ceilDiv(16 * PixelScale.resolve(config.hudBottleGuiScale, pixels, pixels), pixels) : 0;
-            int y = hudTop + hudHeight / 2 + Math.round((numbers + bottles - (config.visible ? 22 : 0)) * scale / 2);
-            MendingHud.drawArmor(context, config, null, ARMOR, BOTTLES, pixels,
-                    centerX - Math.round(MendingHud.ARMOR_WIDTH * scale / 2), y);
+            var box = MendingHud.locate(config, new MendingConfig.HudAnchor(0.5, 0.5), width, hudHeight,
+                    guiPixels, pixels, null);
+            drawHud(context, config, pixels, new MendingHud.Box(x + box.x(), hudTop + box.y(),
+                    box.width(), box.height(), box.above()));
         } else {
             context.centeredText(font, "HUD hidden", centerX, hudTop + hudHeight / 2 - 4, 0xFFAAAAAA);
         }

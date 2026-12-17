@@ -57,12 +57,12 @@ $argumentFile=Join-Path $build 'javac.args'
 & javac "@$argumentFile"
 if($LASTEXITCODE) { throw "Compilation failed for $Version" }
 (New-Item -ItemType Directory -Force "$project/build/libs") | Out-Null
-$out="$project/build/libs/mend-iq-1.5.5+$Version.jar"
+$out="$project/build/libs/mend-iq-1.6.0+$Version.jar"
 $resources="$project/src/main/resources"
 Copy-Item "$resources/assets" $classes -Recurse
 Copy-Item "$project/LICENSE" "$classes/LICENSE_mending_info"
 $meta=Get-Content "$resources/fabric.mod.json" -Raw | ConvertFrom-Json
-$meta.version="1.5.5+$Version"
+$meta.version="1.6.0+$Version"
 $meta.depends.minecraft="~$Version"
 $meta.depends.java='>=25'
 $meta.depends.fabricloader='>=0.19.3'
