@@ -6,12 +6,12 @@ See how to split the XP bottles you have left between your armor pieces. Mend IQ
 
 ## Downloads
 
-Choose your Minecraft version to download **Mend IQ 1.5.4** for Fabric. You only need one JAR.
+Choose your Minecraft version to download **Mend IQ 1.5.5** for Fabric. You only need one JAR.
 
-- **[Download for Minecraft 1.21.11](https://raw.githubusercontent.com/disprovengit/mend-iq/main/downloads/mend-iq-1.5.4%2B1.21.11.jar)**
-- **[Download for Minecraft 26.1.x](https://raw.githubusercontent.com/disprovengit/mend-iq/main/downloads/mend-iq-1.5.4%2B26.1.jar)**
-- **[Download for Minecraft 26.2](https://raw.githubusercontent.com/disprovengit/mend-iq/main/downloads/mend-iq-1.5.4%2B26.2.jar)**
-- **[Download for Minecraft 26.3](https://raw.githubusercontent.com/disprovengit/mend-iq/main/downloads/mend-iq-1.5.4%2B26.3.jar)**
+- **[Download for Minecraft 1.21.11](https://raw.githubusercontent.com/disprovengit/mend-iq/main/downloads/mend-iq-1.5.5%2B1.21.11.jar)**
+- **[Download for Minecraft 26.1.x](https://raw.githubusercontent.com/disprovengit/mend-iq/main/downloads/mend-iq-1.5.5%2B26.1.jar)**
+- **[Download for Minecraft 26.2](https://raw.githubusercontent.com/disprovengit/mend-iq/main/downloads/mend-iq-1.5.5%2B26.2.jar)**
+- **[Download for Minecraft 26.3](https://raw.githubusercontent.com/disprovengit/mend-iq/main/downloads/mend-iq-1.5.5%2B26.3.jar)**
 
 Place the JAR and the matching version of Fabric API in your Fabric instance’s `mods` folder. Mend IQ runs on the client. Mod Menu is optional and lets you customize the display.
 
@@ -20,6 +20,8 @@ Upgrading from Mending Info? Replace the old JAR with Mend IQ. The Fabric ID and
 ## Turn Mend IQ on or off
 
 Open **Mod Menu → Mend IQ → Settings** and click **Mend IQ: On** at the top. Switching it off hides the HUD, inventory estimates and armor highlights, and stops bottle calculations. Click **Done** to save. Turning it back on restores your display preferences.
+
+For an optional keyboard shortcut, click **Key: Unbound** beside the switch, press an unused key, then click **Done**. Press the key in a world to toggle Mend IQ once per press. It stays inactive in menus and chat. To clear the shortcut, click the key button and press **Esc**. Click elsewhere to cancel a change.
 
 ## Reading the HUD
 
@@ -57,6 +59,6 @@ The repair math is in [MendingPlan.java](src/main/java/dev/mendinginfo/MendingPl
 
 ## Checking downloads
 
-Compare the SHA-256 of your download with the entry in [SHA256SUMS](SHA256SUMS). On Windows, run `Get-FileHash .\mend-iq-1.5.4+1.21.11.jar` in PowerShell. Independently built JARs may differ in archive metadata.
+Compare the SHA-256 of your download with the entry in [SHA256SUMS](SHA256SUMS). On Windows, run `Get-FileHash .\mend-iq-1.5.5+1.21.11.jar` in PowerShell. Independently built JARs may differ in archive metadata.
 
 The mod is available under the [MIT License](LICENSE). The Gradle wrapper retains its upstream license.

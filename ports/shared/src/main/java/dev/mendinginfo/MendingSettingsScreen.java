@@ -1,5 +1,8 @@
 package dev.mendinginfo;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.Tooltip;
@@ -20,6 +23,8 @@ final class MendingSettingsScreen extends Screen {
     private final Screen parent;
     private final MendingConfig config = MendingInfoClient.config;
     private final Button[] displays = new Button[3];
+    private Button keyButton;
+    private boolean binding;
     private MendingPreview preview;
     private int left;
     private int controlsWidth;
@@ -42,9 +47,12 @@ final class MendingSettingsScreen extends Screen {
         int middle = left + half + 4;
         top = Math.max(5, (height - 229) / 2);
         toggle("Mend IQ", "Turn off all overlays and bottle calculations without changing your settings.",
-                middle, top + 11, half, () -> config.enabled, enabled -> {
-                    config.enabled = enabled;
-                    MendingInfoClient.LOADOUT.update(enabled ? minecraft.player : null);
+                left, top + 11, half, () -> config.enabled, MendingInfoClient::setEnabled);
+        binding = false;
+        keyButton = button(keyLabel(), "Press a key to toggle Mend IQ in game. Esc clears the binding. Click away to cancel.",
+                middle, top + 11, half, () -> {
+                    binding = true;
+                    keyButton.setMessage(Component.literal("Press a key..."));
                 });
         displays[0] = button("Bar only", "Use Minecraft's item durability bar.", left, top + 34, third,
                 () -> config.display = MendingConfig.DurabilityDisplay.BAR_ONLY);
@@ -118,6 +126,35 @@ final class MendingSettingsScreen extends Screen {
         }
     }
 
+    private String keyLabel() {
+        if (config.toggleKey != null) {
+            try {
+                return "Key: " + InputConstants.getKey(config.toggleKey).getDisplayName().getString();
+            } catch (RuntimeException invalidKey) {
+                config.toggleKey = null;
+            }
+        }
+        return "Key: Unbound";
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent input) {
+        if (!binding) return super.keyPressed(input);
+        config.toggleKey = input.key() == InputConstants.KEY_ESCAPE ? null : InputConstants.getKey(input).getName();
+        binding = false;
+        keyButton.setMessage(Component.literal(keyLabel()));
+        return true;
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
+        if (binding) {
+            binding = false;
+            keyButton.setMessage(Component.literal(keyLabel()));
+        }
+        return super.mouseClicked(click, doubled);
+    }
+
     private Component opacityLabel() {
         return Component.literal("Opacity: " + config.highlightOpacity + "%");
     }
@@ -153,7 +190,6 @@ final class MendingSettingsScreen extends Screen {
         super.extractRenderState(context, mouseX, mouseY, delta);
         int previewTop = top + 125 - preview.height() / 2;
         context.centeredText(font, title, width / 2, Math.min(top, previewTop - 22), 0xFFFFFFFF);
-        context.text(font, "Durability display", left, top + 18, TEXT_COLOR);
         underline(context, displays[config.display.ordinal()]);
         int previewLeft = left + controlsWidth + 10;
         if (config.enabled) {

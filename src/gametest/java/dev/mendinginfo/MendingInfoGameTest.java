@@ -1,5 +1,6 @@
 package dev.mendinginfo;
 
+import dev.mendinginfo.testmixin.KeyboardAccess;
 import dev.mendinginfo.testmixin.WindowViewportAccess;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -18,6 +19,8 @@ import net.minecraft.client.gui.widget.SliderWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.gui.widget.TexturedButtonWidget;
 import net.minecraft.client.input.MouseInput;
+import net.minecraft.client.input.KeyInput;
+import org.lwjgl.glfw.GLFW;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.EquipmentSlot;
@@ -149,6 +152,7 @@ public final class MendingInfoGameTest implements FabricClientGameTest {
             });
             context.waitForScreen(MendingSettingsScreen.class);
             context.takeScreenshot("mending-settings");
+            checkToggleKey(context);
             checkMasterSwitch(context);
             checkPaletteAndBottles(context);
             context.clickScreenButton("HUD tint: On");
@@ -421,6 +425,48 @@ public final class MendingInfoGameTest implements FabricClientGameTest {
             client.options.getGuiScale().setValue(original[2]);
         });
         context.waitFor(client -> client.getWindow().getWidth() == original[0], 100);
+    }
+
+    private static void checkToggleKey(ClientGameTestContext context) {
+        var key = new KeyInput(GLFW.GLFW_KEY_K, 37, 0);
+        context.runOnClient(client -> require(MendingInfoClient.config.toggleKey == null, "Unbound by default"));
+        context.clickScreenButton("Key: Unbound");
+        context.runOnClient(client -> {
+            require(client.currentScreen.keyPressed(key), "A key press should bind the shortcut");
+            require("key.keyboard.k".equals(MendingInfoClient.config.toggleKey), "Expected K");
+            MendingInfoClient.onKeyPress(key);
+            require(MendingInfoClient.config.enabled, "Keys must not toggle in settings");
+        });
+        context.takeScreenshot("mending-key-bound");
+        context.clickScreenButton("Done");
+        context.runOnClient(client -> {
+            require("key.keyboard.k".equals(MendingConfig.load().toggleKey), "Binding should persist");
+            var keyboard = (KeyboardAccess) client.keyboard;
+            long window = client.getWindow().getHandle();
+            keyboard.mendingInfoTest$key(window, GLFW.GLFW_PRESS, key);
+            require(!MendingInfoClient.config.enabled && !MendingConfig.load().enabled, "Press should turn off and save");
+            keyboard.mendingInfoTest$key(window, GLFW.GLFW_REPEAT, key);
+            keyboard.mendingInfoTest$key(window, GLFW.GLFW_RELEASE, key);
+            require(!MendingInfoClient.config.enabled, "Repeat and release must not toggle");
+            keyboard.mendingInfoTest$key(window, GLFW.GLFW_PRESS, key);
+            keyboard.mendingInfoTest$key(window, GLFW.GLFW_RELEASE, key);
+            require(MendingInfoClient.config.enabled, "Press again while off should turn on");
+            client.setScreen(new MendingSettingsScreen(null));
+        });
+        context.waitForScreen(MendingSettingsScreen.class);
+        context.clickScreenButton("Key: K");
+        context.runOnClient(client -> {
+            client.currentScreen.keyPressed(new KeyInput(GLFW.GLFW_KEY_ESCAPE, 1, 0));
+            require(MendingInfoClient.config.toggleKey == null && client.currentScreen instanceof MendingSettingsScreen,
+                    "Escape should unbind without closing settings");
+        });
+        context.clickScreenButton("Done");
+        context.runOnClient(client -> {
+            MendingInfoClient.onKeyPress(key);
+            require(MendingInfoClient.config.enabled && MendingConfig.load().toggleKey == null, "Clearing should persist");
+            client.setScreen(new MendingSettingsScreen(null));
+        });
+        context.waitForScreen(MendingSettingsScreen.class);
     }
 
     private static void checkMasterSwitch(ClientGameTestContext context) {

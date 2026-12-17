@@ -21,6 +21,7 @@ final class MendingConfig {
     record Band(int minimum, int rgb) {}
 
     boolean enabled = true;
+    String toggleKey;
     boolean visible = true;
     boolean hudBottlesVisible = true;
     boolean inventoryVisible = true;
