@@ -32,6 +32,7 @@ public final class MendingHud {
     record Position(int x, int y) {}
 
     static void render(GuiGraphicsExtractor context, MendingConfig config) {
+        if (!config.enabled) return;
         var client = Minecraft.getInstance();
         if ((!config.visible && !config.hudBottlesVisible) || client.player == null || client.player.isSpectator()
                 || !(client.getCameraEntity() instanceof Player player)) {
@@ -123,6 +124,7 @@ public final class MendingHud {
     }
 
     public static void drawHighlight(GuiGraphicsExtractor context, Slot slot) {
+        if (!MendingInfoClient.config.enabled) return;
         var player = Minecraft.getInstance().player;
         if (player == null || slot.container != player.getInventory()) return;
         int color = highlightColor(player, slot.getItem(), MendingInfoClient.config);
@@ -167,7 +169,7 @@ public final class MendingHud {
         var config = MendingInfoClient.config;
         var client = Minecraft.getInstance();
         var player = client.player;
-        if (!config.inventoryVisible || player == null) return;
+        if (!config.enabled || !config.inventoryVisible || player == null) return;
         int guiPixels = client.getWindow().getGuiScale();
         config.migrateScales(guiPixels, PixelScale.maximum(client));
         int bottlePixels = PixelScale.resolve(config.inventoryBottleGuiScale, guiPixels, guiPixels);

@@ -14,7 +14,9 @@ public final class MendingInfoClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         config = MendingConfig.load();
-        ClientTickEvents.END_CLIENT_TICK.register(client -> LOADOUT.update(client.player));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (config.enabled) LOADOUT.update(client.player);
+        });
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Identifier.fromNamespaceAndPath(ID, "armor"),
                 (context, tickCounter) -> MendingHud.render(context, config));
     }

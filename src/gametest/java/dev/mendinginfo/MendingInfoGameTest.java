@@ -149,6 +149,7 @@ public final class MendingInfoGameTest implements FabricClientGameTest {
             });
             context.waitForScreen(MendingSettingsScreen.class);
             context.takeScreenshot("mending-settings");
+            checkMasterSwitch(context);
             checkPaletteAndBottles(context);
             context.clickScreenButton("HUD tint: On");
             context.runOnClient(client -> require(!MendingInfoClient.config.hudHighlights
@@ -420,6 +421,32 @@ public final class MendingInfoGameTest implements FabricClientGameTest {
             client.options.getGuiScale().setValue(original[2]);
         });
         context.waitFor(client -> client.getWindow().getWidth() == original[0], 100);
+    }
+
+    private static void checkMasterSwitch(ClientGameTestContext context) {
+        context.runOnClient(client -> {
+            require(MendingInfoClient.config.enabled, "Mend IQ should start enabled");
+            require(MendingInfoClient.LOADOUT.bottleCounts(client.player) != null, "Expected an active plan");
+        });
+        context.clickScreenButton("Mend IQ: On");
+        context.takeScreenshot("mending-settings-off");
+        context.clickScreenButton("Done");
+        context.waitTicks(4);
+        context.takeScreenshot("mending-hud-off");
+        openInventory(context);
+        context.takeScreenshot("mending-inventory-off");
+        context.runOnClient(client -> {
+            var saved = MendingConfig.load();
+            require(!saved.enabled && saved.visible && saved.hudBottlesVisible && saved.inventoryVisible
+                    && saved.armorHighlights && saved.hudHighlights, "Off should persist without changing preferences");
+            require(MendingInfoClient.LOADOUT.bottleCounts(client.player) == null, "Off should stop tracking");
+            client.currentScreen.close();
+            client.setScreen(new MendingSettingsScreen(null));
+        });
+        context.waitForScreen(MendingSettingsScreen.class);
+        context.clickScreenButton("Mend IQ: Off");
+        context.runOnClient(client -> require(MendingInfoClient.config.enabled
+                && MendingInfoClient.LOADOUT.bottleCounts(client.player) != null, "On should restore the plan immediately"));
     }
 
     private static void checkPaletteAndBottles(ClientGameTestContext context) {

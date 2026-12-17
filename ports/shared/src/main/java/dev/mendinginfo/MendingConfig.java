@@ -20,6 +20,7 @@ final class MendingConfig {
     enum DurabilityDisplay { BAR_ONLY, POINTS, PERCENT }
     record Band(int minimum, int rgb) {}
 
+    boolean enabled = true;
     boolean visible = true;
     boolean hudBottlesVisible = true;
     boolean inventoryVisible = true;

@@ -41,6 +41,11 @@ final class MendingSettingsScreen extends Screen {
         left = (width - controlsWidth - 10 - preview.width) / 2;
         int middle = left + half + 4;
         top = Math.max(5, (height - 229) / 2);
+        toggle("Mend IQ", "Turn off all overlays and bottle calculations without changing your settings.",
+                middle, top + 11, half, () -> config.enabled, enabled -> {
+                    config.enabled = enabled;
+                    MendingInfoClient.LOADOUT.update(enabled ? client.player : null);
+                });
         displays[0] = button("Bar only", "Use Minecraft's item durability bar.", left, top + 34, third,
                 () -> config.display = MendingConfig.DurabilityDisplay.BAR_ONLY);
         displays[1] = button(compact ? "Points" : "Points + bar", "Show exact durability points above each armor slot.",
@@ -148,9 +153,14 @@ final class MendingSettingsScreen extends Screen {
         super.render(context, mouseX, mouseY, delta);
         int previewTop = top + 125 - preview.height() / 2;
         context.drawCenteredTextWithShadow(textRenderer, title, width / 2, Math.min(top, previewTop - 22), 0xFFFFFFFF);
-        context.drawTextWithShadow(textRenderer, "Durability display", left, top + 22, TEXT_COLOR);
+        context.drawTextWithShadow(textRenderer, "Durability display", left, top + 18, TEXT_COLOR);
         underline(context, displays[config.display.ordinal()]);
-        preview.render(context, config, left + controlsWidth + 10, previewTop);
+        int previewLeft = left + controlsWidth + 10;
+        if (config.enabled) {
+            preview.render(context, config, previewLeft, previewTop);
+        } else {
+            context.drawCenteredTextWithShadow(textRenderer, "Mend IQ is off", previewLeft + preview.width / 2, top + 121, TEXT_COLOR);
+        }
     }
 
     private static void underline(DrawContext context, ButtonWidget widget) {
